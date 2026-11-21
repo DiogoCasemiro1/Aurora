@@ -1,2 +1,3 @@
 # Dependencias do AURORA (uma por linha)
 SQLAlchemy>=2.0
+httpx>=0.27
