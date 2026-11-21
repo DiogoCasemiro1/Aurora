@@ -1,6 +1,7 @@
 """Núcleo do AURORA: coordena o banco de dados e a IA."""
 
 import logging
+from datetime import datetime
 
 from app.ai.base import MensagemChat, ProvedorIA
 from app.memory import conversations
@@ -8,11 +9,25 @@ from app.memory.models import Mensagem
 
 logger = logging.getLogger(__name__)
 
-PROMPT_SISTEMA = (
+PROMPT_BASE = (
     "Você é a Aurora, uma assistente pessoal inteligente. "
     "Responda sempre em português do Brasil, de forma clara e objetiva. "
     "Se não souber algo, diga que não sabe em vez de inventar."
 )
+
+DIAS_SEMANA = [
+    "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
+    "sexta-feira", "sábado", "domingo",
+]
+
+
+def montar_prompt_sistema(agora: datetime) -> str:
+    """Junta as instruções fixas com a data e a hora atuais do usuário."""
+    dia = DIAS_SEMANA[agora.weekday()]
+    return (
+        f"{PROMPT_BASE} "
+        f"Data e hora atuais do usuário: {dia}, {agora:%d/%m/%Y}, {agora:%H:%M} (UTC{agora:%z})."
+    )
 
 
 class Assistente:
@@ -44,7 +59,7 @@ class Assistente:
         conversa_id = self._conversa_atual()
         anteriores = conversations.listar_mensagens(conversa_id)[-self.limite_historico :]
 
-        contexto = [MensagemChat("sistema", PROMPT_SISTEMA)]
+        contexto = [MensagemChat("sistema", montar_prompt_sistema(datetime.now().astimezone()))]
         contexto += [MensagemChat(m.papel, m.texto) for m in anteriores]
         contexto.append(MensagemChat("usuario", texto))
 

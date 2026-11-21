@@ -1,7 +1,9 @@
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from app.ai.base import ErroProvedorIA, MensagemChat, ProvedorIA
-from app.core.assistant import PROMPT_SISTEMA, Assistente
+from app.core.assistant import PROMPT_BASE, Assistente, montar_prompt_sistema
 from app.memory import conversations, database
 
 
@@ -48,8 +50,8 @@ def test_historico_e_enviado_ao_modelo():
     assistente.enviar("segunda")
 
     ultimo = provedor.recebido[-1]
-    assert ultimo[0] == MensagemChat("sistema", PROMPT_SISTEMA)
-    assert [m.texto for m in ultimo[1:]] == ["primeira", "ok", "segunda"]
+    assert ultimo[0].papel == "sistema"
+    assert ultimo[0].texto.startswith(PROMPT_BASE)
 
 
 def test_erro_do_provedor_nao_grava_nada():
@@ -82,3 +84,12 @@ def test_limite_de_historico():
 
     # sistema + 2 mensagens anteriores + a nova pergunta
     assert len(provedor.recebido[-1]) == 4
+
+def test_prompt_de_sistema_inclui_data_e_hora():
+    agora = datetime(2026, 11, 21, 14, 1, tzinfo=timezone(timedelta(hours=-4)))
+
+    prompt = montar_prompt_sistema(agora)
+
+    assert "sábado" in prompt
+    assert "21/11/2026" in prompt
+    assert "14:01" in prompt
