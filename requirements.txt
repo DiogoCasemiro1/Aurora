@@ -1,0 +1,1 @@
+# Dependencias do AURORA (uma por linha)

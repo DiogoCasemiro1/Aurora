@@ -1,0 +1,13 @@
+# Ambiente virtual (recriável com o requirements.txt)
+.venv/
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Segredos e dados pessoais
+.env
+data/
+
+# Arquivos do macOS
+.DS_Store
