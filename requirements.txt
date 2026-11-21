@@ -1,1 +1,2 @@
 # Dependencias do AURORA (uma por linha)
+SQLAlchemy>=2.0
