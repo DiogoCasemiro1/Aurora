@@ -35,3 +35,10 @@ def listar_mensagens(conversa_id: int) -> list[Mensagem]:
     with get_session() as sessao:
         consulta = select(Mensagem).where(Mensagem.conversa_id == conversa_id).order_by(Mensagem.id)
         return list(sessao.scalars(consulta))
+
+def renomear_conversa(conversa_id: int, titulo: str) -> None:
+    with get_session() as sessao:
+        conversa = sessao.get(Conversa, conversa_id)
+        if conversa is None:
+            raise ValueError(f"A conversa {conversa_id} não existe.")
+        conversa.titulo = titulo

@@ -93,3 +93,36 @@ def test_prompt_de_sistema_inclui_data_e_hora():
     assert "sábado" in prompt
     assert "21/11/2026" in prompt
     assert "14:01" in prompt
+
+def test_primeira_mensagem_vira_titulo_da_conversa():
+    assistente = Assistente(ProvedorFalso())
+    assistente.iniciar()
+
+    assistente.enviar("Quero estudar redes de computadores")
+
+    titulos = [c.titulo for c in assistente.listar_conversas()]
+    assert titulos == ["Quero estudar redes de computadores"]
+
+
+def test_titulo_longo_e_abreviado():
+    assistente = Assistente(ProvedorFalso())
+    assistente.iniciar()
+
+    assistente.enviar("a" * 100)
+
+    titulo = assistente.listar_conversas()[0].titulo
+    assert len(titulo) == 40
+    assert titulo.endswith("...")
+
+
+def test_selecionar_conversa_troca_o_historico():
+    assistente = Assistente(ProvedorFalso())
+    assistente.iniciar()
+    assistente.enviar("na primeira")
+    primeira = assistente.conversa_id
+
+    assistente.nova_conversa()
+    assert assistente.historico() == []
+
+    assistente.selecionar_conversa(primeira)
+    assert assistente.historico()[0].texto == "na primeira"

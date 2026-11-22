@@ -47,3 +47,13 @@ def test_papel_invalido_levanta_erro():
 def test_mensagem_em_conversa_inexistente_levanta_erro():
     with pytest.raises(IntegrityError):
         conversations.adicionar_mensagem(9999, "usuario", "oi")
+
+def test_renomear_conversa():
+    conversa = conversations.criar_conversa("antigo")
+    conversations.renomear_conversa(conversa.id, "novo")
+    assert conversations.listar_conversas()[0].titulo == "novo"
+
+
+def test_renomear_conversa_inexistente_levanta_erro():
+    with pytest.raises(ValueError):
+        conversations.renomear_conversa(9999, "qualquer")

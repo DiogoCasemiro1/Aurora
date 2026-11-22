@@ -5,7 +5,7 @@ from datetime import datetime
 
 from app.ai.base import MensagemChat, ProvedorIA
 from app.memory import conversations
-from app.memory.models import Mensagem
+from app.memory.models import Conversa, Mensagem
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +20,8 @@ DIAS_SEMANA = [
     "sexta-feira", "sábado", "domingo",
 ]
 
+TAMANHO_MAXIMO_TITULO = 40
+
 
 def montar_prompt_sistema(agora: datetime) -> str:
     """Junta as instruções fixas com a data e a hora atuais do usuário."""
@@ -28,6 +30,14 @@ def montar_prompt_sistema(agora: datetime) -> str:
         f"{PROMPT_BASE} "
         f"Data e hora atuais do usuário: {dia}, {agora:%d/%m/%Y}, {agora:%H:%M} (UTC{agora:%z})."
     )
+
+
+def _gerar_titulo(texto: str) -> str:
+    """Resume a primeira mensagem em uma linha curta para servir de título."""
+    uma_linha = " ".join(texto.split())
+    if len(uma_linha) <= TAMANHO_MAXIMO_TITULO:
+        return uma_linha
+    return uma_linha[: TAMANHO_MAXIMO_TITULO - 3] + "..."
 
 
 class Assistente:
@@ -46,6 +56,12 @@ class Assistente:
 
     def nova_conversa(self) -> None:
         self.conversa_id = conversations.criar_conversa().id
+
+    def selecionar_conversa(self, conversa_id: int) -> None:
+        self.conversa_id = conversa_id
+
+    def listar_conversas(self) -> list[Conversa]:
+        return conversations.listar_conversas()
 
     def historico(self) -> list[Mensagem]:
         return conversations.listar_mensagens(self._conversa_atual())
@@ -67,6 +83,8 @@ class Assistente:
 
         conversations.adicionar_mensagem(conversa_id, "usuario", texto)
         conversations.adicionar_mensagem(conversa_id, "assistente", resposta)
+        if not anteriores:  # primeira mensagem da conversa: vira o título
+            conversations.renomear_conversa(conversa_id, _gerar_titulo(texto))
         return resposta
 
     def _conversa_atual(self) -> int:
