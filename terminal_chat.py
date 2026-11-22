@@ -4,6 +4,9 @@ from app.ai.base import ErroProvedorIA
 from app.ai.ollama_provider import OllamaProvider
 from app.core.assistant import Assistente
 from app.memory import database
+from app.core.logging_config import configurar_logs
+
+configurar_logs()
 
 AJUDA = "Comandos: /novo (nova conversa) e /sair (encerrar)"
 

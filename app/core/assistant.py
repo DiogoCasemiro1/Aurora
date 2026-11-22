@@ -1,9 +1,10 @@
 """Núcleo do AURORA: coordena o banco de dados e a IA."""
 
 import logging
+import time
 from datetime import datetime
 
-from app.ai.base import MensagemChat, ProvedorIA
+from app.ai.base import ErroProvedorIA, MensagemChat, ProvedorIA
 from app.memory import conversations
 from app.memory.models import Conversa, Mensagem
 
@@ -79,14 +80,29 @@ class Assistente:
         contexto += [MensagemChat(m.papel, m.texto) for m in anteriores]
         contexto.append(MensagemChat("usuario", texto))
 
-        resposta = self.provedor.responder(contexto)  # pode levantar ErroProvedorIA
+        logger.info(
+            "Mensagem recebida (conversa %s, %d caracteres, %d mensagens de contexto)",
+            conversa_id, len(texto), len(anteriores),
+        )
+
+        inicio = time.perf_counter()
+        try:
+            resposta = self.provedor.responder(contexto)
+        except ErroProvedorIA as erro:
+            logger.warning("Falha do provedor %s: %s", self.provedor.nome, erro)
+            raise
+        duracao = time.perf_counter() - inicio
+
+        logger.info(
+            "Resposta recebida de %s em %.1f s (%d caracteres)",
+            self.provedor.nome, duracao, len(resposta),
+        )
 
         conversations.adicionar_mensagem(conversa_id, "usuario", texto)
         conversations.adicionar_mensagem(conversa_id, "assistente", resposta)
         if not anteriores:  # primeira mensagem da conversa: vira o título
             conversations.renomear_conversa(conversa_id, _gerar_titulo(texto))
         return resposta
-
     def _conversa_atual(self) -> int:
         if self.conversa_id is None:
             raise RuntimeError("Chame iniciar() antes de usar o assistente.")
