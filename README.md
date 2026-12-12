@@ -40,6 +40,7 @@ Versão de terminal, para diagnóstico: `python terminal_chat.py`.
 | AURORA_OLLAMA_MODEL | qwen3:8b |
 | AURORA_OLLAMA_TIMEOUT | 120 (segundos) |
 | AURORA_OLLAMA_NUM_CTX | 4096 |
+| AURORA_DB_PATH | data/aurora.db |
 
 ## Estrutura
 

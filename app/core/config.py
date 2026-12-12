@@ -7,7 +7,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
 LOGS_DIR = DATA_DIR / "logs"
-DB_PATH = DATA_DIR / "aurora.db"
+DB_PATH = Path(os.environ.get("AURORA_DB_PATH", DATA_DIR / "aurora.db")).expanduser().resolve()
 
 # Ollama: valores padrão, que podem ser trocados por variáveis de ambiente.
 OLLAMA_URL = os.environ.get("AURORA_OLLAMA_URL", "http://localhost:11434")
